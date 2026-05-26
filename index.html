@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML & CSS: From Zero to Expert</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Slate-900 (Nav), Slate-50 (Bg), Blue-500 & Purple-500 (Accents) for a friendly, approachable, yet professional feel. -->
+    <!-- Application Structure Plan: A progressive 3-pane learning dashboard. 
+         - Left: Navigation is now strictly grouped by difficulty levels (Level 1: Absolute Basics -> Level 2: Core Rules -> Level 3: Layout & Magic -> Level 4: Expert Architecture). This prevents overwhelming beginners.
+         - Center: The content pane progressively scales its language. It starts with analogies (Legos, paint) and interactive text editors, and builds up to complex CSS architecture. I've added the requested Transitions/Animations interactive block.
+         - Right: A comprehensive Glossary that acts as a quick-reference guide. -->
+    <!-- Visualization & Content Choices: 
+         - Live HTML Typist (Absolute Basics): Goal: Show immediate 1-to-1 relationship between tags and output. Viz: Dual-pane textarea and rendered div.
+         - CSS Painter (Absolute CSS): Goal: Teach that CSS targets and styles. Viz: Buttons that dynamically apply CSS classes to a target box.
+         - Transitions vs Animations (CSS Magic): Goal: Differentiate state-based changes vs continuous changes. Viz: Side-by-side interactive boxes as requested in the screenshot.
+         - Box Model Interactive (CSS Foundations): Goal: Teach Margin vs Padding. Viz: A box where users can click to increase padding/margin and see the box grow/push.
+         Library/Method: Vanilla JS, raw CSS in styled blocks for specific interactive demos, Chart.js for Specificity. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; scroll-behavior: smooth; }
+        
+        /* Custom scrollbars */
+        .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .nav-scroll::-webkit-scrollbar-thumb { background-color: #475569; }
+        
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; height: 250px; }
+        
+        /* Highlight animation for Glossary jumping */
+        @keyframes highlight-flash {
+            0% { background-color: transparent; box-shadow: 0 0 0 0px rgba(59, 130, 246, 0); }
+            10% { background-color: #dbeafe; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5); border-radius: 1rem;}
+            100% { background-color: transparent; box-shadow: 0 0 0 0px rgba(59, 130, 246, 0); border-radius: 1rem;}
+        }
+        .highlight-target { animation: highlight-flash 2.5s ease-out; }
+        
+        /* Interactive Box General Styles */
+        .code-output-box {
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 16px 16px;
+            background-color: #f8fafc;
+        }
+
+        /* 1. Transitions & Animations Demo (From Screenshot) */
+        .demo-panel-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) { .demo-panel-grid { grid-template-columns: 1fr 1fr; } }
+        
+        .btn-trans {
+            background: #3b82f6; color: white; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600;
+            transition: all 0.3s ease; border: none; outline: none;
+        }
+        .btn-trans:hover { background: #2563eb; transform: translateY(-5px) scale(1.05); box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.4); }
+        
+        @keyframes spin-pulse-custom {
+            0% { transform: rotate(0deg) scale(1); background: #c084fc; border-radius: 12px; }
+            50% { transform: rotate(180deg) scale(1.2); background: #d946ef; border-radius: 24px; }
+            100% { transform: rotate(360deg) scale(1); background: #c084fc; border-radius: 12px; }
+        }
+        .box-anim {
+            width: 70px; height: 70px; margin: 0 auto;
+            animation: spin-pulse-custom 3s infinite linear;
+        }
+
+        /* 2. Box Model Interactive Demo */
+        #interactive-box { transition: all 0.3s ease; }
+        
+        /* 3. Container Queries Demo */
+        .demo-container { resize: horizontal; overflow: hidden; container-type: inline-size; border: 2px dashed #94a3b8; min-width: 200px; max-width: 100%; padding: 1rem; background: white;}
+        .demo-card { display: flex; flex-direction: column; gap: 1rem; background: #f1f5f9; padding: 1rem; border-radius: 0.5rem; transition: all 0.3s;}
+        @container (min-width: 400px) {
+            .demo-card { flex-direction: row; align-items: center; background: #e0e7ff; }
+            .demo-card-img { width: 100px; height: 100px; }
+        }
+
+        /* 4. :has() Selector Demo */
+        .has-parent { border: 2px solid #cbd5e1; padding: 1rem; border-radius: 0.5rem; transition: all 0.3s; background: white; }
+        .has-parent:has(input:checked) { border-color: #3b82f6; background: #eff6ff; transform: scale(1.02); box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen overflow-hidden flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-slate-900 text-white p-4 flex justify-between items-center z-20 shrink-0 shadow-md">
+        <h1 class="text-xl font-bold text-blue-400">Web Basics to Expert</h1>
+        <div class="flex gap-2">
+            <button onclick="toggleNav('mobile-nav')" class="px-3 py-1.5 bg-slate-800 rounded text-sm font-semibold">☰ Menu</button>
+            <button onclick="toggleNav('glossary-pane')" class="px-3 py-1.5 bg-blue-600 rounded text-sm font-semibold">📖 Glossary</button>
+        </div>
+    </header>
+
+    <!-- LEFT PANE: Navigation -->
+    <nav id="mobile-nav" class="hidden lg:flex w-full lg:w-72 bg-slate-900 text-slate-300 flex-col shrink-0 h-full overflow-y-auto nav-scroll absolute lg:relative z-10 top-0 left-0 shadow-xl">
+        <div class="p-6 hidden lg:block shrink-0 border-b border-slate-800">
+            <h1 class="text-3xl font-black text-blue-400 tracking-tight leading-none mb-2">Web Coding<br><span class="text-white">Masterclass</span></h1>
+            <p class="text-sm text-slate-400 font-medium">From Absolute Zero to Pro</p>
+        </div>
+        <ul class="flex flex-col flex-1 py-4 px-3 space-y-1">
+            
+            <li class="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 mb-2 mt-2">Level 1: Absolute Beginner</li>
+            <li><button onclick="switchTab('zero-html')" id="btn-zero-html" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg bg-blue-600 text-white font-medium transition-colors">🧱 1. What is HTML?</button></li>
+            <li><button onclick="switchTab('zero-css')" id="btn-zero-css" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">🎨 2. What is CSS?</button></li>
+            
+            <li class="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 mb-2 mt-6">Level 2: Core Foundations</li>
+            <li><button onclick="switchTab('html-basics')" id="btn-html-basics" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">📄 3. HTML Tags & Structure</button></li>
+            <li><button onclick="switchTab('css-foundations')" id="btn-css-foundations" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">📐 4. The Box Model & CSS Core</button></li>
+            
+            <li class="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 mb-2 mt-6">Level 3: Layouts & Magic</li>
+            <li><button onclick="switchTab('layouts')" id="btn-layouts" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">🧩 5. Flexbox & Grid Layouts</button></li>
+            <li><button onclick="switchTab('advanced-css')" id="btn-advanced-css" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">✨ 6. Animations & Interactivity</button></li>
+            
+            <li class="text-xs font-bold text-slate-500 uppercase tracking-wider px-3 mb-2 mt-6">Level 4: Expert Web Dev</li>
+            <li><button onclick="switchTab('html-advanced')" id="btn-html-advanced" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">🚀 7. Advanced HTML & Forms</button></li>
+            <li><button onclick="switchTab('expert')" id="btn-expert" class="nav-btn w-full text-left px-4 py-2.5 rounded-lg hover:bg-slate-800 font-medium transition-colors">👑 8. Architecture & Performance</button></li>
+        </ul>
+    </nav>
+
+    <!-- CENTER PANE: Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto custom-scroll relative h-full scroll-smooth bg-slate-50">
+        <div class="max-w-5xl mx-auto p-5 lg:p-10 pb-32">
+            
+            <!-- ========================================== -->
+            <!-- LEVEL 1: ABSOLUTE BEGINNERS                -->
+            <!-- ========================================== -->
+
+            <section id="zero-html" class="tab-content block animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-5xl font-black text-slate-900 mb-4 tracking-tight">1. What is HTML?</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed max-w-3xl">
+                        Imagine you are building a house out of Lego blocks. HTML is exactly like those blocks. 
+                        It tells the computer: <strong>"This is a title block"</strong>, <strong>"This is a picture block"</strong>, and <strong>"This is a paragraph block"</strong>.
+                    </p>
+                </header>
+
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                    <h3 class="text-2xl font-bold mb-4">The "Tags" (Your Lego Blocks)</h3>
+                    <p class="text-slate-600 mb-6">In HTML, we wrap words in <strong>Tags</strong> so the computer knows what they are. Tags usually come in pairs: an opening tag <code>&lt;h1&gt;</code> and a closing tag with a slash <code>&lt;/h1&gt;</code>.</p>
+                    
+                    <div id="target-live-typing" class="grid grid-cols-1 md:grid-cols-2 gap-4 transition-all">
+                        <div class="bg-slate-900 p-4 rounded-xl shadow-inner">
+                            <p class="text-xs text-blue-400 font-bold mb-2 uppercase">1. Type your HTML code here:</p>
+                            <textarea id="html-playground" class="w-full h-32 bg-slate-800 text-green-300 font-mono text-sm p-3 rounded outline-none resize-none border border-slate-700" oninput="updateHtmlPlayground()">&lt;h1&gt;Hello World!&lt;/h1&gt;
+&lt;p&gt;I am learning to code.&lt;/p&gt;</textarea>
+                        </div>
+                        <div class="bg-white border-2 border-dashed border-slate-300 p-4 rounded-xl flex flex-col">
+                            <p class="text-xs text-slate-400 font-bold mb-2 uppercase">2. See the Website magically appear:</p>
+                            <div id="html-output" class="flex-1 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-2xl font-bold mb-4 text-blue-600">The Skeleton of a Website</h3>
+                    <p class="text-slate-600 mb-4">Every single website in the world has an invisible skeleton that looks like this. It has a Head (for hidden brain stuff) and a Body (for what you actually see).</p>
+                    <pre class="bg-slate-100 p-4 rounded-xl text-sm font-mono border border-slate-200 overflow-x-auto">
+&lt;<span class="text-blue-600 font-bold">html</span>&gt;
+  &lt;<span class="text-purple-600 font-bold">head</span>&gt;
+    <span class="text-slate-500">&lt;!-- Brain stuff: Title of the browser tab goes here --&gt;</span>
+    &lt;title&gt;My First Website&lt;/title&gt;
+  &lt;/<span class="text-purple-600 font-bold">head</span>&gt;
+  &lt;<span class="text-green-600 font-bold">body</span>&gt;
+    <span class="text-slate-500">&lt;!-- Everything you can see on the screen goes here --&gt;</span>
+    &lt;h1&gt;Welcome to my page!&lt;/h1&gt;
+  &lt;/<span class="text-green-600 font-bold">body</span>&gt;
+&lt;/<span class="text-blue-600 font-bold">html</span>&gt;</pre>
+                </div>
+            </section>
+
+            <section id="zero-css" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-5xl font-black text-slate-900 mb-4 tracking-tight">2. What is CSS?</h2>
+                    <p class="text-xl text-slate-600 leading-relaxed max-w-3xl">
+                        If HTML is the Lego blocks, <strong>CSS is the paint, the clothes, and the decorations</strong>. Without CSS, the web would just be black-and-white text on a white background. CSS makes things colorful, big, small, and beautiful.
+                    </p>
+                </header>
+
+                <div id="target-css-painter" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">The CSS Painter Playground</h3>
+                    <p class="text-slate-600 mb-6">CSS works in two simple steps: <strong>1. Select</strong> the HTML thing you want to change. <strong>2. Apply</strong> a rule to it (like a color or size). Try clicking the rules below to "paint" the box!</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <!-- Controls -->
+                        <div class="w-full md:w-1/2 space-y-3">
+                            <p class="text-xs font-bold text-slate-500 uppercase">Click to apply CSS Rules:</p>
+                            <button onclick="toggleCSS('bg-blue-500')" class="w-full text-left px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded font-mono text-sm border border-slate-300">background-color: blue;</button>
+                            <button onclick="toggleCSS('text-white')" class="w-full text-left px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded font-mono text-sm border border-slate-300">color: white;</button>
+                            <button onclick="toggleCSS('rounded-full')" class="w-full text-left px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded font-mono text-sm border border-slate-300">border-radius: circle;</button>
+                            <button onclick="toggleCSS('shadow-2xl')" class="w-full text-left px-4 py-3 bg-slate-100 hover:bg-slate-200 rounded font-mono text-sm border border-slate-300">box-shadow: large;</button>
+                            <button onclick="resetCSS()" class="w-full text-center px-4 py-2 mt-4 bg-red-100 text-red-700 hover:bg-red-200 rounded text-sm font-bold">Reset Box</button>
+                        </div>
+                        
+                        <!-- Target -->
+                        <div class="w-full md:w-1/2 flex justify-center code-output-box p-8 rounded-xl border border-slate-300 h-64 items-center">
+                            <div id="paint-target" class="w-40 h-40 bg-slate-300 flex items-center justify-center text-slate-800 font-bold transition-all duration-500">
+                                Target Box
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- LEVEL 2: CORE FOUNDATIONS                  -->
+            <!-- ========================================== -->
+
+            <section id="html-basics" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">3. HTML Tags & Structure</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        Now that you know what HTML is, let's learn the most common tags you will use every single day to build real web pages.
+                    </p>
+                </header>
+
+                <div id="target-tags" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Links, Images, and Attributes</h3>
+                    <p class="text-slate-600 mb-4">Sometimes, just a tag isn't enough. An <code>&lt;img&gt;</code> tag needs to know <em>which</em> picture to show. We use <strong>Attributes</strong> to give tags extra secret instructions.</p>
+                    
+                    <div class="bg-[#1e1e1e] text-gray-300 p-5 rounded-xl font-mono text-sm overflow-x-auto mb-4 border border-slate-700">
+                        <span class="text-gray-500">&lt;!-- 'href' is an attribute that tells the link where to go --&gt;</span><br>
+                        &lt;<span class="text-blue-400">a</span> <span class="text-sky-300">href</span>=<span class="text-orange-300">"https://google.com"</span>&gt;Click me to visit Google&lt;/<span class="text-blue-400">a</span>&gt;
+                        <br><br>
+                        <span class="text-gray-500">&lt;!-- 'src' is an attribute telling the image where the file is --&gt;</span><br>
+                        &lt;<span class="text-blue-400">img</span> <span class="text-sky-300">src</span>=<span class="text-orange-300">"cute-dog.jpg"</span> <span class="text-sky-300">alt</span>=<span class="text-orange-300">"A cute puppy"</span>&gt;
+                    </div>
+                </div>
+
+                <div id="target-semantic" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Semantic HTML (Talking to Robots)</h3>
+                    <p class="text-slate-600 mb-6">When Google searches the internet, it sends "robots" to read your code. <strong>Semantic HTML</strong> means using tags that explain <em>what</em> the content is, making Google (and blind users using screen readers) very happy.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 mb-3 border-b pb-2">Good Semantic Tags</h4>
+                            <ul class="space-y-2 text-sm text-slate-700 font-mono">
+                                <li><code>&lt;header&gt;</code> The top logo/menu area.</li>
+                                <li><code>&lt;nav&gt;</code> Navigation links.</li>
+                                <li><code>&lt;main&gt;</code> The main chunk of content.</li>
+                                <li><code>&lt;footer&gt;</code> The bottom copyright area.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-red-50 p-5 rounded-xl border border-red-200">
+                            <h4 class="font-bold text-red-800 mb-3 border-b border-red-200 pb-2">Bad Practice</h4>
+                            <p class="text-sm text-red-700">Don't use a generic <code>&lt;div&gt;</code> (a blank box) for everything. If it's a button, use <code>&lt;button&gt;</code>. If it's a menu, use <code>&lt;nav&gt;</code>. This is the #1 mistake beginners make.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="css-foundations" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">4. The Box Model & CSS Core</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        To master CSS, you must understand two things: how the browser calculates the size of things (The Box Model), and how it decides which rule wins if there is a fight (Specificity).
+                    </p>
+                </header>
+
+                <div id="target-boxmodel" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">The Box Model (Crucial Concept)</h3>
+                    <p class="text-slate-600 mb-4">Every single thing on a website is an invisible rectangular box. This box has 3 layers of spacing. Let's play with them to see how they push things around.</p>
+                    
+                    <div class="code-output-box p-6 rounded-xl border border-slate-300 flex flex-col items-center">
+                        
+                        <!-- Interactive Box -->
+                        <div class="bg-amber-100 border-2 border-dashed border-amber-400 p-2 relative w-full max-w-md text-center mb-8">
+                            <span class="absolute top-0 left-2 text-[10px] text-amber-700 font-bold uppercase">Margin (Pushes outside things away)</span>
+                            
+                            <div id="demo-margin" class="bg-blue-100 border-4 border-blue-500 relative transition-all duration-300 m-2">
+                                <span class="absolute top-0 left-2 text-[10px] text-blue-800 font-bold uppercase">Border (The physical wall)</span>
+                                
+                                <div id="demo-padding" class="bg-green-100 relative transition-all duration-300 p-2">
+                                    <span class="absolute top-0 left-2 text-[10px] text-green-800 font-bold uppercase">Padding (Fattens the inside)</span>
+                                    
+                                    <div class="bg-slate-800 text-white font-bold p-4 rounded text-sm mt-4">
+                                        Actual Content inside the Box
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="flex gap-4">
+                            <button onclick="increaseBoxLayer('demo-padding', 'p-')" class="bg-green-600 text-white px-4 py-2 rounded font-bold text-sm hover:bg-green-700 shadow">Increase Padding</button>
+                            <button onclick="increaseBoxLayer('demo-margin', 'm-')" class="bg-amber-500 text-white px-4 py-2 rounded font-bold text-sm hover:bg-amber-600 shadow">Increase Margin</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="target-specificity" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Specificity (The Rule Fights)</h3>
+                    <p class="text-slate-600 mb-6">If you tell a box to be RED using its <em>tag name</em>, but tell it to be BLUE using its <em>ID name</em>... who wins? The browser uses a point system called Specificity.</p>
+                    
+                    <div class="chart-container mb-6">
+                        <canvas id="specificityChart"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-500 italic text-center mb-6">An ID (#header) is 10x stronger than a Class (.button), which is 10x stronger than an Element (h1).</p>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- LEVEL 3: LAYOUTS & MAGIC                   -->
+            <!-- ========================================== -->
+
+            <section id="layouts" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">5. Modern Layouts</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        Back in the day, placing a box on the right side of the screen was a nightmare. Today, we have two superpowers: <strong>Flexbox</strong> (for aligning rows) and <strong>CSS Grid</strong> (for building whole page structures).
+                    </p>
+                </header>
+
+                <div id="target-flexbox" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Flexbox Mastery</h3>
+                    <p class="text-slate-600 mb-4">Applying <code>display: flex</code> to a parent container instantly lines up all its children in a row. You can then easily center them or space them out.</p>
+                    
+                    <div class="code-output-box p-6 rounded-xl border border-slate-300">
+                        <div class="flex flex-wrap justify-between items-center mb-4 border-b border-slate-200 pb-2 gap-2">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase">Live Output: justify-content</h4>
+                            <!-- Interactive Controls -->
+                            <div class="flex flex-wrap gap-2 text-xs">
+                                <button onclick="document.getElementById('flex-demo').className='flex gap-4 bg-slate-200 p-2 h-24 justify-start items-center rounded-lg border border-slate-400 transition-all'" class="bg-white border p-1 px-2 rounded hover:bg-slate-50">Start</button>
+                                <button onclick="document.getElementById('flex-demo').className='flex gap-4 bg-slate-200 p-2 h-24 justify-center items-center rounded-lg border border-slate-400 transition-all'" class="bg-white border p-1 px-2 border-blue-500 shadow-sm rounded hover:bg-slate-50">Center</button>
+                                <button onclick="document.getElementById('flex-demo').className='flex gap-4 bg-slate-200 p-2 h-24 justify-between items-center rounded-lg border border-slate-400 transition-all'" class="bg-white border p-1 px-2 rounded hover:bg-slate-50">Space-Between</button>
+                            </div>
+                        </div>
+                        
+                        <!-- The Flex Container -->
+                        <div id="flex-demo" class="flex gap-4 bg-slate-200 p-2 h-24 justify-center items-center rounded-lg border border-slate-400 transition-all duration-500">
+                            <div class="bg-blue-600 text-white font-bold p-3 rounded shadow">Box 1</div>
+                            <div class="bg-blue-500 text-white font-bold p-3 rounded shadow">Box 2</div>
+                            <div class="bg-blue-400 text-white font-bold p-3 rounded shadow">Box 3</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="target-positioning" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Positioning Context (Rel vs Abs)</h3>
+                    <p class="text-slate-600 mb-4">Sometimes you need an element to break the rules and float above everything else (like a notification badge). We use <code>position: absolute;</code> for this.</p>
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                        <p class="text-sm text-blue-900 font-bold mb-2">The Golden Rule of Positioning:</p>
+                        <p class="text-sm text-blue-800">An <strong>absolute</strong> child will float freely and position itself relative to the nearest parent that has <strong>position: relative</strong>. If it can't find one, it positions relative to the whole web page!</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="advanced-css" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">6. Animations & Interactivity</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        Make your UI feel alive. You can add smooth hover effects or infinite spinning loading icons using just pure CSS. No JavaScript needed!
+                    </p>
+                </header>
+
+                <div id="target-animations" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-2">Transitions & Animations</h3>
+                    <p class="text-slate-600 mb-6"><strong>Transitions</strong> smooth out state changes (like a hover effect). <strong>Keyframe Animations</strong> allow complex, multi-step movements that run automatically.</p>
+                    
+                    <div class="demo-panel-grid bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <!-- Transition Demo -->
+                        <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center">
+                            <h4 class="font-bold mb-6 text-slate-800">Transition (Hover me)</h4>
+                            <button class="btn-trans mb-6">Hover For Transition</button>
+                            <code class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded font-mono border">transition: all 0.3s ease;</code>
+                        </div>
+                        
+                        <!-- Keyframe Demo -->
+                        <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm flex flex-col items-center justify-center text-center">
+                            <h4 class="font-bold mb-6 text-slate-800">Keyframe Animation</h4>
+                            <div class="box-anim mb-6"></div>
+                            <code class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded font-mono border">animation: spin-pulse 3s infinite;</code>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="target-container-queries" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center gap-2 text-purple-700">⭐ Container Queries (New Magic)</h3>
+                    <p class="text-slate-600 mb-4">Old web design checked the <em>screen size</em> to change layouts. The new expert way is <strong>Container Queries</strong>: elements change their layout based on the size of the <em>box they are inside</em>.</p>
+                    
+                    <div class="code-output-box p-6 rounded-xl border border-slate-300">
+                        <div class="mb-2 text-xs font-bold text-purple-600 uppercase tracking-wide">Live Demo: Drag the bottom-right corner of the dotted box to squish it!</div>
+                        
+                        <div class="demo-container bg-white shadow-sm">
+                            <div class="demo-card">
+                                <div class="demo-card-img bg-purple-200 rounded shrink-0 h-32 w-full flex items-center justify-center text-purple-800 text-xs font-bold">Image</div>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-1">Smart Card</h4>
+                                    <p class="text-sm text-slate-600">When my container gets squished, I stack vertically. When pulled wide, I go horizontal. I don't care about the phone screen size!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- LEVEL 4: EXPERT DEV                        -->
+            <!-- ========================================== -->
+
+            <section id="html-advanced" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">7. Advanced HTML & Native Web</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        Expert developers know they don't need heavy JavaScript libraries for everything. Modern HTML has built-in popups, autocompletes, and form validation.
+                    </p>
+                </header>
+
+                <div id="target-dialog" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">The <code>&lt;dialog&gt;</code> Element (Native Popups)</h3>
+                    <p class="text-slate-600 mb-4">We used to write 100 lines of code to make a popup overlay. Now, HTML has a native <code>&lt;dialog&gt;</code> tag. It automatically traps keyboard focus and creates a dark background.</p>
+                    
+                    <div class="code-output-box p-6 rounded-xl border border-slate-300 flex items-center justify-center relative">
+                        <button onclick="document.getElementById('nativeModal').showModal()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition-transform transform hover:scale-105">
+                            Open Native Popup
+                        </button>
+                        
+                        <dialog id="nativeModal" class="p-8 rounded-xl shadow-2xl border-0 backdrop:bg-slate-900/70 backdrop:backdrop-blur-sm w-full max-w-sm text-center">
+                            <h2 class="text-2xl font-bold mb-2">Hello!</h2>
+                            <p class="text-slate-600 mb-6">I am a native HTML dialog box. No JS libraries were used to build me.</p>
+                            <form method="dialog">
+                                <button class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-6 rounded-full w-full">Close Me</button>
+                            </form>
+                        </dialog>
+                    </div>
+                </div>
+                
+                <div id="target-forms" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Expert Form Validation</h3>
+                    <p class="text-slate-600 mb-4">Adding <code>required</code> or <code>type="email"</code> to an input tells the browser to validate the data automatically. You can even style them using CSS pseudo-classes like <code>:invalid</code>.</p>
+                    <input type="email" required placeholder="Type an invalid email..." class="w-full max-w-sm border-2 border-slate-300 p-3 rounded-lg focus:outline-none valid:border-green-500 invalid:border-red-500 invalid:bg-red-50 transition-colors">
+                    <p class="text-xs text-slate-500 mt-2">Notice how the border turns red if it's not a real email format, and green if it is.</p>
+                </div>
+            </section>
+
+            <section id="expert" class="tab-content hidden animate-fade-in">
+                <header class="mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 mb-4">8. Architecture & Performance</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-3xl">
+                        Writing CSS is easy. Organizing it so a team of 50 developers can work on a massive app without breaking each other's code is what makes you an expert.
+                    </p>
+                </header>
+
+                <div id="target-selectors" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4 flex items-center gap-2">🔥 Expert Selector: <code>:has()</code></h3>
+                    <p class="text-slate-600 mb-4">For 20 years, CSS could only style a child based on its parent. Now, <code>:has()</code> lets you style a parent based on its child. This is revolutionary.</p>
+                    
+                    <div class="code-output-box p-6 rounded-xl border border-slate-300">
+                        <label class="has-parent flex items-center gap-3 cursor-pointer block max-w-sm mx-auto shadow-sm">
+                            <input type="checkbox" class="w-5 h-5 text-blue-600 rounded">
+                            <div class="flex-1">
+                                <strong class="block text-slate-800">Interactive Parent</strong>
+                                <span class="text-xs text-slate-500">Check the box. The whole parent div changes style!</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="target-architecture" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 mb-8 transition-all">
+                    <h3 class="text-2xl font-bold mb-4">Utility-First Architecture (Tailwind)</h3>
+                    <p class="text-slate-600 mb-4">Instead of writing thousands of lines in a <code>style.css</code> file, modern experts use Utility classes directly in the HTML. (This entire masterclass was built this way!).</p>
+                    <pre class="bg-slate-900 text-slate-300 p-4 rounded-lg text-sm font-mono overflow-x-auto border border-slate-800">
+&lt;!-- We don't write custom CSS for this button. We just apply utilities. --&gt;
+&lt;button class="<span class="text-blue-300">bg-blue-500</span> <span class="text-white">text-white</span> <span class="text-green-300">px-4 py-2</span> <span class="text-yellow-300">rounded-lg</span> <span class="text-purple-300">hover:bg-blue-600</span>"&gt;
+  Submit
+&lt;/button&gt;</pre>
+                </div>
+
+                <div id="target-performance" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 transition-all border-l-4 border-l-rose-500">
+                    <h3 class="text-2xl font-bold mb-2">The 60FPS Performance Rule</h3>
+                    <p class="text-slate-700 font-medium">Never animate `width`, `height`, `margin`, or `padding`.</p>
+                    <p class="text-slate-600 text-sm mt-2">Changing those forces the computer to recalculate the whole screen (causing lag on mobile). Only animate <code>transform</code> (move/scale) and <code>opacity</code> (fade). The browser sends those directly to the graphics card for silky smooth 60 Frames Per Second.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- RIGHT PANE: Glossary / Mobile Modal -->
+    <div id="glossary-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-sm transition-opacity" onclick="toggleNav('glossary-pane')"></div>
+    
+    <aside id="glossary-pane" class="hidden lg:flex fixed inset-y-0 right-0 z-40 w-80 bg-white border-l border-slate-200 flex-col shrink-0 lg:static transition-transform transform lg:translate-x-0 h-full shadow-2xl lg:shadow-none">
+        <div class="p-5 border-b border-slate-200 bg-slate-50 flex justify-between items-center shrink-0">
+            <h2 class="font-bold text-slate-800 flex items-center gap-2">📖 Quick Glossary</h2>
+            <button class="lg:hidden text-slate-400 hover:text-slate-800 bg-slate-200 rounded-full p-1 w-8 h-8 flex items-center justify-center" onclick="toggleNav('glossary-pane')">✕</button>
+        </div>
+        <div class="p-3 bg-blue-50 border-b border-blue-100 shrink-0">
+            <p class="text-xs text-blue-800 font-medium text-center">Click a term to jump to its lesson!</p>
+        </div>
+        <div class="overflow-y-auto custom-scroll p-3 flex-1 bg-white">
+            <ul class="space-y-1">
+                <!-- Jump Target Structure: onClick="jumpTo('element_id', 'tab_id')" -->
+                <li class="pt-2 pb-1 px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Concepts</li>
+                <li><button onclick="jumpTo('target-architecture', 'expert')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Architecture / Utility CSS</button></li>
+                <li><button onclick="jumpTo('target-boxmodel', 'css-foundations')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Box Model (Margin/Padding)</button></li>
+                <li><button onclick="jumpTo('target-performance', 'expert')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Performance (60FPS Rule)</button></li>
+                <li><button onclick="jumpTo('target-semantic', 'html-basics')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Semantic HTML</button></li>
+                <li><button onclick="jumpTo('target-specificity', 'css-foundations')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Specificity (Cascade rules)</button></li>
+                
+                <li class="pt-4 pb-1 px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">CSS Features</li>
+                <li><button onclick="jumpTo('target-animations', 'advanced-css')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Animations & Transitions</button></li>
+                <li><button onclick="jumpTo('target-container-queries', 'advanced-css')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Container Queries (@container)</button></li>
+                <li><button onclick="jumpTo('target-flexbox', 'layouts')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Flexbox (Aligning rows)</button></li>
+                <li><button onclick="jumpTo('target-selectors', 'expert')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">:has() Selector (Parent styling)</button></li>
+                <li><button onclick="jumpTo('target-positioning', 'layouts')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Positioning (Absolute/Relative)</button></li>
+                
+                <li class="pt-4 pb-1 px-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider">HTML Features</li>
+                <li><button onclick="jumpTo('target-dialog', 'html-advanced')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">&lt;dialog&gt; Tag (Native Popups)</button></li>
+                <li><button onclick="jumpTo('target-forms', 'html-advanced')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Forms & Input Validation</button></li>
+                <li><button onclick="jumpTo('target-tags', 'html-basics')" class="w-full text-left p-2 hover:bg-slate-100 rounded-lg text-sm font-medium text-slate-700 hover:text-blue-700 transition-colors">Tags & Attributes (href, src)</button></li>
+            </ul>
+        </div>
+    </aside>
+
+    <script>
+        let specificityChartInstance = null;
+        let paddingLevel = 2;
+        let marginLevel = 2;
+
+        // Custom Initializers
+        document.addEventListener('DOMContentLoaded', () => {
+            updateHtmlPlayground(); // Render the initial HTML playground content
+        });
+
+        // 1. Live HTML Typist Logic
+        function updateHtmlPlayground() {
+            const input = document.getElementById('html-playground').value;
+            const output = document.getElementById('html-output');
+            // Safe rendering for demonstration purposes
+            output.innerHTML = input; 
+        }
+
+        // 2. CSS Painter Logic
+        function toggleCSS(className) {
+            const target = document.getElementById('paint-target');
+            target.classList.toggle(className);
+        }
+        function resetCSS() {
+            const target = document.getElementById('paint-target');
+            target.className = 'w-40 h-40 bg-slate-300 flex items-center justify-center text-slate-800 font-bold transition-all duration-500';
+        }
+
+        // 3. Box Model Interactive Logic
+        function increaseBoxLayer(elementId, prefix) {
+            const el = document.getElementById(elementId);
+            let currentLevel = elementId === 'demo-padding' ? paddingLevel : marginLevel;
+            
+            // Remove old class
+            el.classList.remove(`${prefix}${currentLevel}`);
+            
+            // Increase level (loop back to 2 if it gets too big)
+            currentLevel += 2;
+            if (currentLevel > 8) currentLevel = 2;
+            
+            // Add new class
+            el.classList.add(`${prefix}${currentLevel}`);
+            
+            // Save state
+            if (elementId === 'demo-padding') paddingLevel = currentLevel;
+            else marginLevel = currentLevel;
+        }
+
+        // Navigation Toggle for Mobile
+        function toggleNav(navId) {
+            const el = document.getElementById(navId);
+            el.classList.toggle('hidden');
+            
+            // Handle Overlay
+            const overlay = document.getElementById('glossary-overlay');
+            if (navId === 'glossary-pane') {
+                if (!el.classList.contains('hidden') && window.innerWidth < 1024) {
+                    overlay.classList.remove('hidden');
+                } else {
+                    overlay.classList.add('hidden');
+                }
+            }
+        }
+
+        // Main Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('hover:bg-slate-800', 'text-slate-300');
+            });
+            
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('hover:bg-slate-800', 'text-slate-300');
+            activeBtn.classList.add('bg-blue-600', 'text-white');
+
+            if(window.innerWidth < 1024) document.getElementById('mobile-nav').classList.add('hidden');
+
+            // Init/Resize chart if on specific tab
+            if (tabId === 'css-foundations') {
+                if (!specificityChartInstance) initChart();
+                else specificityChartInstance.resize();
+            }
+            
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        // Glossary Jump Logic
+        function jumpTo(targetElementId, tabId) {
+            switchTab(tabId);
+
+            if(window.innerWidth < 1024) {
+                document.getElementById('glossary-pane').classList.add('hidden');
+                document.getElementById('glossary-overlay').classList.add('hidden');
+            }
+
+            setTimeout(() => {
+                const el = document.getElementById(targetElementId);
+                if (el) {
+                    el.classList.remove('highlight-target');
+                    void el.offsetWidth; // Force reflow
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    el.classList.add('highlight-target');
+                }
+            }, 100); 
+        }
+
+        // Initialize Chart.js for Specificity
+        function initChart() {
+            const ctx = document.getElementById('specificityChart').getContext('2d');
+            specificityChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Element (1)', 'Class (10)', 'ID (100)', 'Inline Style (1000)'],
+                    datasets: [{
+                        label: 'Relative CSS Power',
+                        data: [1, 10, 100, 1000],
+                        backgroundColor: [
+                            'rgba(148, 163, 184, 0.8)', // slate
+                            'rgba(59, 130, 246, 0.8)',  // blue
+                            'rgba(168, 85, 247, 0.8)',  // purple
+                            'rgba(239, 68, 68, 0.8)'    // red
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            type: 'logarithmic',
+                            title: { display: true, text: 'Power Weighting (Logarithmic)' },
+                            ticks: { callback: function(value) { return value; } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return 'Points: ' + context.raw; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
